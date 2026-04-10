@@ -9,15 +9,23 @@ export default function Saved() {
 
   useEffect(() => {
     const fetchChecklists = async () => {
-      const username = localStorage.getItem("username") || "Guest";
+      const [username, setUsername] = useState("Guest");
+
+useEffect(() => {
+  const storedUser = localStorage.getItem("username");
+  if (storedUser) {
+    setUsername(storedUser);
+  }
+}, []);
       const { data, error } = await supabase
   .from("checklists")
   .select("*")
-  .eq("username", username) // ✅ FILTER HERE
+  .eq("username", username) 
   .order("created_at", { ascending: false });
 
       if (error) {
-        console.error("Error fetching:", error);
+        console.error("Supabase Error:", error);
+        alert(error.message);
       } else {
         setData(data);
       }
